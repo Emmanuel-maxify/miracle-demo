@@ -39,3 +39,11 @@ export const reviews = [
   { img: r4, alt: "This is really beautiful, compelling and attractive. Thank you so much." },
   { img: r5, alt: "Yessss. They're beautiful. Thank you very much. God bless you. Thank you so much" },
 ];
+
+export const intro =
+  "I help brands and businesses look professional, build trust with their target audience, and drive action through unique, strategic designs.";
+
+export const about = [
+  "Hi, I'm Miracle Utibe, a Social Media Graphic Designer. I create strategic and unique designs for brands that want to stand out. I believe every design should have a purpose, communicate the right message, and connect with the people it's meant for.",
+  "I'm always open to new ideas, collaborations, and opportunities to learn and grow.",
+];

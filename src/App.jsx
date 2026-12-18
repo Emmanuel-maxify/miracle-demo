@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { me, services, projects, booksText, reviews } from "./content";
+import { me, services, projects, booksText, reviews, intro, about } from "./content";
+import photo from "./img/hero.webp";
 import flyers from "./img/flyers.webp";
 import books from "./img/books.webp";
 import person from "./img/person.webp";
@@ -26,6 +27,8 @@ function Zoomable({ src, alt, open }) {
 export default function App() {
   const [active, setActive] = useState("home");
   const [zoom, setZoom] = useState(null);
+  const [menu, setMenu] = useState(false);
+  const [big, setBig] = useState(false);
   const bar = useRef(null);
 
   useEffect(() => {
@@ -52,7 +55,7 @@ export default function App() {
     update();
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onScroll);
-    const esc = (e) => e.key === "Escape" && setZoom(null);
+    const esc = (e) => { if (e.key === "Escape") { setZoom(null); setMenu(false); } };
     addEventListener("keydown", esc);
     return () => {
       seen.disconnect();
@@ -62,29 +65,47 @@ export default function App() {
     };
   }, []);
 
-  const go = (id) => document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+  const go = (id) => { setMenu(false); document.getElementById(id).scrollIntoView({ behavior: "smooth" }); };
+
+  // lock the page behind the full-screen viewer
+  useEffect(() => {
+    document.documentElement.style.overflow = zoom ? "hidden" : "";
+    setBig(false);
+  }, [zoom]);
   return (
     <>
-      <nav className={DARK.includes(active) ? "on-dark" : ""}>
+      <nav className={`${DARK.includes(active) ? "on-dark" : ""} ${menu ? "open" : ""}`}>
         <div ref={bar} className="progress" />
-        {NAV.map((n) => <button key={n} aria-current={active === n} onClick={() => go(n)}>{n}</button>)}
+        <span className="brand">{me.handle}</span>
+        <button className="burger" aria-expanded={menu} aria-label="Menu" onClick={() => setMenu(!menu)}><i /><i /><i /></button>
+        <div className="links">
+          {NAV.map((n) => <button key={n} aria-current={active === n} onClick={() => go(n)}>{n}</button>)}
+        </div>
       </nav>
 
       <main>
-        <section id="home" data-nav="home" className="gold full">
-          <div className="wrap center">
-            <R><p className="tag">{me.year} Portfolio</p></R>
-            <R delay={120}><h1>{me.name}</h1></R>
-            <R delay={240}><p className="lead">{me.role}</p></R>
-            <R delay={360}><button className="cta" onClick={() => go("projects")}>See my work</button></R>
+        <section id="home" data-nav="home" className="cream full hero">
+          <div className="wrap hero-grid">
+            <div className="hero-text">
+              <h1 className="ink"><R from="left"><span>My Design</span></R><R from="left" delay={140}>PORT</R><R from="left" delay={260}>FOLIO</R></h1>
+              <R delay={380}><p className="intro">{intro}</p></R>
+            </div>
+            <div className="hero-photo">
+              <div className="bars" aria-hidden="true"><i /><i /><i /></div>
+              <R delay={250}><img src={photo} alt={me.name} /></R>
+            </div>
           </div>
         </section>
 
-        <section id="about" data-nav="about" className="cream">
-          <div className="wrap center">
-            <R from="zoom"><h2 className="ink">About Me</h2></R>
-            <R delay={150}><p className="lead">I'm {me.name}, a {me.role.toLowerCase()}. I design social media graphics, slide presentations, ebooks and workbooks.</p></R>
-            <R delay={300}><p className="handle">{me.handle}</p></R>
+        <section id="about" data-nav="about" className="cream full about">
+          <div className="wrap about-grid">
+            <div className="about-text">
+              <R from="left"><h2 className="ink">About Me</h2></R>
+              {about.map((t, i) => <R key={i} delay={150 + i * 150}><p>{t}</p></R>)}
+              <R from="zoom" delay={450}><button className="work" onClick={() => go("contact")}>Open for Work</button></R>
+              <R delay={550}><div className="stat"><b>100+</b><span>Completed Projects</span></div></R>
+            </div>
+            <R from="right" delay={200} className="about-photo"><img src={photo} alt={me.name} /></R>
           </div>
         </section>
 
@@ -174,7 +195,11 @@ export default function App() {
 
       {zoom && (
         <div className="lightbox" role="dialog" aria-modal="true" onClick={() => setZoom(null)}>
-          <img src={zoom.src} alt={zoom.alt} /><button autoFocus aria-label="Close">×</button>
+          <div className={`pan ${big ? "big" : ""}`}>
+            <img src={zoom.src} alt={zoom.alt} onClick={(e) => { e.stopPropagation(); setBig(!big); }} />
+          </div>
+          <p className="hint">Tap the picture to {big ? "shrink" : "enlarge"}</p>
+          <button autoFocus aria-label="Close">×</button>
         </div>
       )}
     </>
